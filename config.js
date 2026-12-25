@@ -70,3 +70,66 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   render();
 });
+
+// Pilihan berwarna yang warnanya bisa diubah sendiri (tersimpan di perangkat ini)
+document.addEventListener('DOMContentLoaded', () => {
+  const C = ['#f4c0d1', '#f5c4b3', '#fac775', '#c0dd97', '#9fe1cb', '#b5d4f4', '#cecbf6', '#e6d3b3'];
+  const awal = { vira: 0, alip: 5, Setor: 3, Ambil: 1, 'Tabungan Vira': 0, 'Tabungan Alip': 5, 'Tabungan Berdua': 3, 'Darurat Vira': 6, 'Darurat Alip': 4, 'Darurat Berdua': 2, Cash: 3, SeaBank: 1, Mandiri: 2, BNI: 4, BCA: 5, DANA: 6, GoPay: 4, ShopeePay: 1, 'Bank lain': 7, 'E-wallet lain': 7 };
+  let warna = {};
+  try { warna = JSON.parse(localStorage.getItem('warnaPilihan')) || {}; } catch (e) {}
+  const cat = v => C[warna[v] ?? awal[v] ?? 7];
+  document.head.append(el('style', '.pilih{display:grid;gap:3px;font-size:.8rem;color:var(--mute)}.pilih>select{display:none}.pilih .buka{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;padding:5px 10px}.pilih .chip{background:var(--c);color:#2c2c2a;border:0;border-radius:999px;padding:5px 14px;font-size:.92rem}.pilih .daftar{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink)}.pilih .titik{display:flex;flex-wrap:wrap;gap:10px}.pilih .titik button{width:36px;height:36px;border-radius:50%;padding:0;background:var(--c)}.pilih .titik button[aria-pressed=true]{border:3px solid var(--ink)}.pilih .ubah{align-self:flex-end;font-size:.82rem;padding:6px 12px}'));
+  let buka = '', ubah = false, pilih = '';
+  const tombol = (cls, teks, aksi) => { const b = el('button', teks, cls); b.type = 'button'; b.onclick = aksi; return b; };
+  const kotak = ['who', 'type', 'fund', 'method'].map(id => {
+    const s = $(id), lama = s.closest('label'), d = el('div', null, 'pilih full'), isi = el('div', null, 'isi');
+    const judul = lama.firstChild.textContent.trim();
+    isi.style.display = 'grid';
+    isi.style.gap = '4px';
+    d.append(el('span', judul), s, isi);
+    lama.replaceWith(d);
+    return { id, s, isi, judul };
+  });
+  function gambar() {
+    kotak.forEach(({ id, s, isi, judul }) => {
+      const kepala = tombol('buka', null, () => { buka = buka === id ? '' : id; ubah = false; pilih = ''; gambar(); });
+      const c = el('span', s.value, 'chip');
+      c.style.setProperty('--c', cat(s.value));
+      kepala.append(c, el('span', buka === id ? '▴' : '▾'));
+      kepala.setAttribute('aria-expanded', buka === id);
+      kepala.setAttribute('aria-label', judul + ': ' + s.value);
+      isi.replaceChildren(kepala);
+      if (buka !== id) return;
+      const daftar = el('div', null, 'daftar');
+      [...s.options].forEach(o => {
+        const b = tombol('chip', o.value, () => {
+          if (ubah) pilih = pilih === o.value ? '' : o.value;
+          else { s.value = o.value; buka = ''; }
+          gambar();
+        });
+        b.style.setProperty('--c', cat(o.value));
+        daftar.append(b);
+        if (ubah && pilih === o.value) {
+          const titik = el('div', null, 'titik');
+          C.forEach((w, k) => {
+            const t = tombol('', '', () => {
+              warna[o.value] = k;
+              try { localStorage.setItem('warnaPilihan', JSON.stringify(warna)); } catch (e) {}
+              pilih = '';
+              gambar();
+            });
+            t.style.setProperty('--c', w);
+            t.setAttribute('aria-label', 'Warna ' + (k + 1));
+            t.setAttribute('aria-pressed', cat(o.value) === w);
+            titik.append(t);
+          });
+          daftar.append(titik);
+        }
+      });
+      daftar.append(tombol('ubah', ubah ? '✓ Selesai' : '✎ Ubah warna', () => { ubah = !ubah; pilih = ''; gambar(); }));
+      if (ubah) daftar.append(el('span', 'Ketuk nama pilihan, lalu pilih warnanya.'));
+      isi.append(daftar);
+    });
+  }
+  gambar();
+});
