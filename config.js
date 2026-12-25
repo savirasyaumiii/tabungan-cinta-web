@@ -133,3 +133,22 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   gambar();
 });
+
+// Tampilan iPad dirapikan + tombol mata untuk kode rahasia
+document.addEventListener('DOMContentLoaded', () => {
+  document.head.append(el('style', 'body.kunci main{max-width:460px;margin:0 auto;padding:12vh 16px 40px}body.kunci header{flex-direction:column;gap:12px}body.kunci h1{font-size:1.6rem}body.kunci #status,body.kunci #gate h2{text-align:center}body.kunci #status{margin-top:8px}.hero{text-align:center}.circle{margin:14px auto 0}body.kunci #gate{width:100%;margin:12px auto 0;padding:22px}.sandi{display:flex;gap:8px}.sandi input{flex:1}.sandi button{flex:none;width:52px;padding:0;font-size:1.25rem}@media(min-width:700px){body:not(.kunci) main{max-width:1060px;margin:0 auto;padding:20px 28px 60px 112px}.view{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;align-content:start}.view>*{grid-column:1/-1;margin:0}.view>.stat,.view.dua>section{grid-column:span 2}.view.dua>section{grid-column:span 3}#ft{gap:12px 16px;align-items:start}#ft .pilih.full{grid-column:auto}}@media(max-width:699px){#ft>*{grid-column:1/-1}}'));
+  const k = $('kode'), w = el('div', null, 'sandi'), m = el('button', '👁️');
+  m.type = 'button';
+  m.setAttribute('aria-label', 'Tampilkan kode');
+  m.onclick = () => {
+    const lihat = k.type === 'password';
+    k.type = lihat ? 'text' : 'password';
+    m.textContent = lihat ? '🙈' : '👁️';
+    m.setAttribute('aria-label', lihat ? 'Sembunyikan kode' : 'Tampilkan kode');
+  };
+  k.autocapitalize = 'off';
+  k.spellcheck = false;
+  k.replaceWith(w);
+  w.append(k, m);
+  document.querySelectorAll('.view')[3]?.classList.add('dua');
+});
